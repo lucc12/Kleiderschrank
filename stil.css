@@ -1,0 +1,105 @@
+/* Eine Schrift mit beweglicher Breite trägt die ganze Oberfläche: schmal wie eingeschoben, breit wie ausgezogen. */
+@font-face{font-family:Anybody;src:url(fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:block}
+:root{--tinte:#1d2a2d;--raum:#a9b9bd;--rand:max(20px,env(safe-area-inset-left));--uo:env(safe-area-inset-top,0px);--uu:env(safe-area-inset-bottom,0px);--kurve:cubic-bezier(.2,.9,.25,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--raum);color:var(--tinte);font:450 16px/1.42 Anybody,"Arial Narrow",Arial,sans-serif;font-stretch:104%;overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;transition:color .5s;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;font-stretch:inherit;color:inherit;letter-spacing:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2.5px solid var(--tinte);outline-offset:3px}
+[hidden]{display:none!important}
+#app{position:fixed;inset:0;overflow:hidden}
+#raum{position:absolute;inset:0;touch-action:none;cursor:grab}
+#raum:active{cursor:grabbing}
+canvas{display:block;width:100%;height:100%}
+
+header{position:absolute;top:var(--uo);left:0;right:0;display:flex;justify-content:space-between;padding:6px var(--rand);pointer-events:none;transition:opacity .4s}
+header button{pointer-events:auto;min-height:44px;font-weight:560}
+#marke{font-size:21px;font-weight:640;font-stretch:120%;letter-spacing:-.01em}
+[data-modus=zu] header{opacity:0;visibility:hidden}
+
+/* Startbild */
+#start{position:absolute;inset:auto 0 0;padding:0 var(--rand) calc(18px + var(--uu));pointer-events:none;transition:opacity .35s}
+#start p{margin:0 0 4px 3px;font-weight:520;min-height:1.42em}
+#oeffnen{pointer-events:auto;display:block;width:100%;line-height:.86;height:1.06em;font-size:min(22.4vw,190px);font-weight:600;letter-spacing:-.035em;white-space:nowrap;overflow:visible}
+#oeffnen span{display:inline-block;font-stretch:calc(50% + 100%*var(--auf,0))}
+body:not([data-modus=zu]) #start{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+
+/* Text unter der Szene */
+#info{position:absolute;inset:auto 0 calc(58px + var(--uu));padding:0 var(--rand);pointer-events:none;display:grid;gap:12px}
+#info button,#info input,#leiste{pointer-events:auto}
+h1{font-size:33px;line-height:1.04;font-weight:600;font-stretch:112%;letter-spacing:-.022em;margin:0 0 5px;text-wrap:balance}
+p{margin:0;max-width:44ch;text-wrap:pretty}
+#zeile{min-height:2.84em}
+#satz{margin-top:7px;font-weight:450}
+#satz:empty{display:none}
+#satz button{display:inline;font-weight:640;border-bottom:1.5px solid;padding:9px 0 1px;line-height:1.15}
+#grade{display:flex;align-items:center;gap:12px;margin-top:8px}
+#tun{display:flex;align-items:center;gap:22px;min-height:50px}
+
+/* Hauptknopf in der Form eines Anhängers */
+.anhaenger{height:50px;padding:0 22px 0 36px;background:var(--tinte);color:var(--raum);font-weight:620;font-stretch:112%;font-size:17px;clip-path:polygon(13px 0,100% 0,100% 100%,13px 100%,0 calc(100% - 13px),0 13px);-webkit-mask:radial-gradient(circle 4.6px at 18px 50%,#0000 96%,#000);mask:radial-gradient(circle 4.6px at 18px 50%,#0000 96%,#000);transform-origin:18px 50%;transition:transform .5s var(--kurve),background .5s,color .5s;white-space:nowrap}
+.anhaenger:active{transform:rotate(3.2deg);transition-duration:.08s}
+.leise{min-height:44px;font-weight:560;white-space:nowrap}
+
+/* Kleine Stange: jeder Strich ist ein Teil im Schrank */
+#leiste{height:52px;margin:0 -4px;padding:0 4px;display:flex;align-items:flex-start;position:relative;touch-action:none;cursor:ew-resize;border-radius:3px}
+#leiste::before{content:"";position:absolute;left:0;right:0;top:4px;border-top:1.5px solid var(--tinte);opacity:.55;transition:border-color .5s}
+#leiste i{flex:1;height:100%;position:relative;display:block}
+#leiste i::after{content:"";position:absolute;top:5px;left:50%;width:min(7px,58%);height:var(--l,24px);background:var(--c);transform:translateX(-50%) scaleY(var(--s,1));transform-origin:top;transition:transform .35s var(--kurve);box-shadow:0 0 0 .75px color-mix(in srgb,var(--tinte) 45%,transparent)}
+#leiste i.fehlt::after{background:none;box-shadow:none;border:1.5px dashed var(--tinte)}
+#leiste i.an{--s:1.42}
+#leiste.stehend::before{top:auto;bottom:10px}
+#leiste.stehend i::after{top:auto;bottom:11px;transform-origin:bottom;width:min(22px,60%)}
+
+/* Ansichten: das aktive Wort zieht sich auseinander */
+#wege{position:absolute;inset:auto 0 0;height:calc(54px + var(--uu));padding:0 var(--rand) var(--uu);display:flex;justify-content:space-between;align-items:center;max-width:520px}
+#wege button{min-height:48px;font-size:19px;font-stretch:66%;font-weight:480;transition:font-stretch .45s var(--kurve),font-weight .45s var(--kurve)}
+#wege button[aria-current]{font-stretch:132%;font-weight:660}
+
+/* Schilder an den Teilen am Boden */
+#schilder{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
+#schilder button{position:absolute;left:0;top:0;pointer-events:auto;min-height:44px;font-size:14px;line-height:1.15;font-weight:560;max-width:118px;display:flex;align-items:center;gap:6px}
+#schilder button.r{text-align:right;justify-content:flex-end}
+#schilder svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
+
+/* Teil anlegen und Kauf prüfen */
+#form{position:absolute;inset:auto 0 0;padding:0 var(--rand) calc(14px + var(--uu));display:grid;gap:4px;max-height:66%;overflow-y:auto;overscroll-behavior:contain}
+.reihe{display:flex;gap:18px;overflow-x:auto;margin:0 calc(var(--rand)*-1);padding:0 var(--rand);scrollbar-width:none}
+.reihe::-webkit-scrollbar{display:none}
+.reihe button{flex:none;min-height:44px;font-stretch:70%;font-size:18px;font-weight:480;transition:font-stretch .35s var(--kurve),font-weight .35s}
+.reihe button[aria-pressed=true]{font-stretch:124%;font-weight:660}
+.farben{gap:0;align-items:flex-start;height:56px;padding-top:4px}
+.farben button,.farben label{flex:none;width:32px;height:36px;min-height:0;background:var(--c);transform-origin:top;transition:transform .35s var(--kurve);position:relative}
+.farben button[aria-pressed=true]{transform:scaleY(1.32)}
+.farben label{width:auto;min-width:44px;height:44px;padding-left:14px;display:flex;align-items:center;font-weight:560}
+.farben input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.felder{display:grid;grid-template-columns:minmax(0,1fr) 88px 104px;gap:16px}
+.felder label{display:block;font-size:14px}
+.felder input{display:block;width:100%;height:36px;background:none;border:0;border-bottom:1.5px solid;border-radius:0;font-size:17px;font-weight:560;padding:0;user-select:text;-webkit-user-select:text}
+.felder input::placeholder{color:var(--tinte);opacity:.5}
+.felder input:focus{outline:0;border-bottom-width:3px}
+#form output{display:block;min-height:4.3em;padding-top:8px}
+#form output b{font-weight:660}
+.zeilentun{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+
+input[type=range]{appearance:none;-webkit-appearance:none;width:min(260px,100%);height:44px;background:none;margin:0;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:12px;background:repeating-linear-gradient(90deg,var(--tinte) 0 1.5px,#0000 1.5px calc((100% - 1.5px)/22))}
+input[type=range]::-moz-range-track{height:12px;background:repeating-linear-gradient(90deg,var(--tinte) 0 1.5px,#0000 1.5px calc((100% - 1.5px)/22))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:32px;margin-top:-10px;background:var(--tinte);border:0;border-radius:0}
+input[type=range]::-moz-range-thumb{width:9px;height:32px;background:var(--tinte);border:0;border-radius:0}
+
+@media (min-width:1000px){
+  :root{--rand:max(36px,env(safe-area-inset-left))}
+  header{padding-top:16px}#marke{font-size:26px}
+  #info{right:auto;width:398px;bottom:104px;gap:18px}
+  #zeile{min-height:0}
+  h1{font-size:42px}
+  #wege{bottom:20px;right:auto;width:480px}
+  #wege button{font-size:22px}
+  #form{right:auto;width:470px;bottom:28px;max-height:86%}
+  #oeffnen{font-size:min(15vw,22vh)}
+  #schilder button{font-size:15px;max-width:150px}
+}
+@media (max-height:700px) and (max-width:999px){h1{font-size:27px}#info{gap:6px}#leiste{height:42px}#leiste i{--l:19px!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

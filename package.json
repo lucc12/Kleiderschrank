@@ -1,0 +1,1 @@
+{ "name": "auszug", "private": true, "type": "module", "scripts": { "test": "node test/stil.test.mjs" } }
